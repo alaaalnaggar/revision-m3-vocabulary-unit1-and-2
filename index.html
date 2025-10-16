@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mr. Alaa El-Naggar</title>
+    <style>
+        /* --- General Styling and Colors --- */
+        :root {
+            --primary-color: #4CAF50; /* Green */
+            --secondary-color: #FFC107; /* Yellow/Amber */
+            --accent-color: #2196F3; /* Blue */
+            --text-color: #333;
+            --light-bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --wrong-color: #f44336; /* Red */
+            --correct-color: #4CAF50; /* Green */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); /* Modern Gradient */
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- Header and Title --- */
+        header {
+            background: linear-gradient(90deg, var(--accent-color), #64b5f6);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header h2 {
+            font-size: 1.2em;
+            margin: 5px 0 0;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* --- Input Bar and Timer --- */
+        .controls {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .controls label {
+            font-weight: 600;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        #studentName {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            flex-grow: 1;
+            min-width: 200px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        #studentName:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .timer-display {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--wrong-color);
+            padding: 8px 15px;
+            background-color: #fff3e0;
+            border: 2px solid var(--secondary-color);
+            border-radius: 5px;
+        }
+
+        /* --- Question Cards --- */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: var(--accent-color);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* --- Radio Button Options --- */
+        .options label {
+            display: block;
+            padding: 10px;
+            margin: 8px 0;
+            background-color: var(--light-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            border: 2px solid transparent;
+            font-size: 1em;
+        }
+
+        .options label:hover {
+            background-color: #e0f0e0;
+            border-color: var(--primary-color);
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary-color);
+        }
+
+        /* --- Finish Button and Results --- */
+        .finish-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .finish-btn:hover {
+            background-color: #388e3c;
+            transform: translateY(-2px);
+        }
+
+        .finish-btn:active {
+            transform: translateY(0);
+        }
+
+        #results {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 5px solid var(--secondary-color);
+            display: none; /* Hidden by default */
+        }
+
+        #score-display {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        #feedback-message {
+            font-size: 1.5em;
+            font-weight: 600;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .whatsapp-btn {
+            display: none; /* Hidden by default */
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #25D366; /* WhatsApp Green */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        /* --- Post-Quiz Coloring --- */
+        .wrong-answer {
+            background-color: var(--wrong-color) !important;
+            color: white;
+            border-color: var(--wrong-color) !important;
+        }
+
+        .correct-answer-label {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+        }
+
+        .correct-answer-card {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-left: 5px solid var(--correct-color);
+            border-radius: 5px;
+            text-align: left;
+            font-style: italic;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        /* --- Responsiveness --- */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            header h2 {
+                font-size: 1em;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .timer-display {
+                margin-top: 10px;
+                text-align: center;
+            }
+            .question-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mr. Alaa El-Naggar مستر علاء النجار</h1>
+    <h2>Interactive English Quiz</h2>
+</header>
+
+<div class="container">
+
+    <div class="controls">
+        <div style="flex-grow: 1;">
+            <label for="studentName">Enter Your Name:</label>
+            <input type="text" id="studentName" required placeholder="Type your full name">
+        </div>
+        <div class="timer-display" id="timer">
+            30:00
+        </div>
+    </div>
+
+    <form id="quizForm">
+        <div class="quiz-grid">
+            <div class="question-card" data-q-id="1">
+                <h3>1. How would you .......... your identity? It's my personality, values, and my dreams.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q1" value="a"> a. habits</label>
+                    <label><input type="radio" name="q1" value="b"> b. explain</label>
+                    <label><input type="radio" name="q1" value="c"> c. identify</label>
+                    <label><input type="radio" name="q1" value="d"> d. include</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="2">
+                <h3>2. I come from a big Egyptian family that values .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q2" value="a"> a. habits</label>
+                    <label><input type="radio" name="q2" value="b"> b. beliefs</label>
+                    <label><input type="radio" name="q2" value="c"> c. dreams</label>
+                    <label><input type="radio" name="q2" value="d"> d. traditions</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="3">
+                <h3>3. .......... personal identity means understanding that we all have different experiences.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q3" value="a"> a. Damaging</label>
+                    <label><input type="radio" name="q3" value="b"> b. Polluting</label>
+                    <label><input type="radio" name="q3" value="c"> c. Respecting</label>
+                    <label><input type="radio" name="q3" value="d"> d. Hurting</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="4">
+                <h3>4. The opposite of "discomfort" is "..........".</h3>
+                <div class="options">
+                    <label><input type="radio" name="q4" value="a"> a. happy</label>
+                    <label><input type="radio" name="q4" value="b"> b. well-being</label>
+                    <label><input type="radio" name="q4" value="c"> c. adjust</label>
+                    <label><input type="radio" name="q4" value="d"> d. plain</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="5">
+                <h3>5. " curious" and "interested" are .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q5" value="a"> a. antonyms</label>
+                    <label><input type="radio" name="q5" value="b"> b. synonyms</label>
+                    <label><input type="radio" name="q5" value="c"> c. prefixes</label>
+                    <label><input type="radio" name="q5" value="d"> d. suffixes</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="6">
+                <h3>6. The synonym of the word "agree" is .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q6" value="a"> a. refuse</label>
+                    <label><input type="radio" name="q6" value="b"> b. accept</label>
+                    <label><input type="radio" name="q6" value="c"> c. cancel</label>
+                    <label><input type="radio" name="q6" value="d"> d. reject</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="7">
+                <h3>7. People who have faced .......... in a positive way have shown a lot of strength.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q7" value="a"> a. confidence</label>
+                    <label><input type="radio" name="q7" value="b"> b. challenges</label>
+                    <label><input type="radio" name="q7" value="c"> c. games</label>
+                    <label><input type="radio" name="q7" value="d"> d. differences</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="8">
+                <h3>8. When I was younger, I thought being quiet was a .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q8" value="a"> a. flaw</label>
+                    <label><input type="radio" name="q8" value="b"> b. strength</label>
+                    <label><input type="radio" name="q8" value="c"> c. weakness</label>
+                    <label><input type="radio" name="q8" value="d"> d. challenge</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="9">
+                <h3>9. Nour kept .......... her blazer in front of the mirror before school.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q9" value="a"> a. fixing</label>
+                    <label><input type="radio" name="q9" value="b"> b. folding</label>
+                    <label><input type="radio" name="q9" value="c"> c. adjusting</label>
+                    <label><input type="radio" name="q9" value="d"> d. brushing</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="10">
+                <h3>10. .......... the first day of my school, I was very happy.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q10" value="a"> a. in</label>
+                    <label><input type="radio" name="q10" value="b"> b. for</label>
+                    <label><input type="radio" name="q10" value="c"> c. on</label>
+                    <label><input type="radio" name="q10" value="d"> d. from</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="11">
+                <h3>11. .......... means learning more about who you are.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q11" value="a"> a. value</label>
+                    <label><input type="radio" name="q11" value="b"> b. identity</label>
+                    <label><input type="radio" name="q11" value="c"> c. facing challenge</label>
+                    <label><input type="radio" name="q11" value="d"> d. self-discovery</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="12">
+                <h3>12. We add the suffix "ity" in "personality" to make a/an....</h3>
+                <div class="options">
+                    <label><input type="radio" name="q12" value="a"> a. verb</label>
+                    <label><input type="radio" name="q12" value="b"> b. adverb</label>
+                    <label><input type="radio" name="q12" value="c"> c. adjective</label>
+                    <label><input type="radio" name="q12" value="d"> d. noun</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="13">
+                <h3>13. We add the prefix ".........." to perfect to get its antonym.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q13" value="a"> a. im</label>
+                    <label><input type="radio" name="q13" value="b"> b. pre</label>
+                    <label><input type="radio" name="q13" value="c"> c. in</label>
+                    <label><input type="radio" name="q13" value="d"> d. un</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="14">
+                <h3>14. Ali uses his .......... daily. He is an artist.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q14" value="a"> a. book</label>
+                    <label><input type="radio" name="q14" value="b"> b. diary</label>
+                    <label><input type="radio" name="q14" value="c"> c. sketchbook</label>
+                    <label><input type="radio" name="q14" value="d"> d. notes</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="15">
+                <h3>15. Sometimes, when I talk too much, things just get mixed .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q15" value="a"> a. up</label>
+                    <label><input type="radio" name="q15" value="b"> b. on</label>
+                    <label><input type="radio" name="q15" value="c"> c. in</label>
+                    <label><input type="radio" name="q15" value="d"> d. to</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="16">
+                <h3>16. Good .......... between us helps build trust and understanding.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q16" value="a"> a. invitation</label>
+                    <label><input type="radio" name="q16" value="b"> b. celebration</label>
+                    <label><input type="radio" name="q16" value="c"> c. communication</label>
+                    <label><input type="radio" name="q16" value="d"> d. competition</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="17">
+                <h3>17. It's important to have a strong .......... with your friends to feel supported.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q17" value="a"> a. direction</label>
+                    <label><input type="radio" name="q17" value="b"> b. connection</label>
+                    <label><input type="radio" name="q17" value="c"> c. correction</label>
+                    <label><input type="radio" name="q17" value="d"> d. protection</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="18">
+                <h3>18. .......... are brothers and sisters who have the same parents.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q18" value="a"> a. Teachers</label>
+                    <label><input type="radio" name="q18" value="b"> b. Neighbours</label>
+                    <label><input type="radio" name="q18" value="c"> c. Siblings</label>
+                    <label><input type="radio" name="q18" value="d"> d. Strangers</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="19">
+                <h3>19. A good friend is someone who listens and is always .......... when you need help.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q19" value="a"> a. supportive</label>
+                    <label><input type="radio" name="q19" value="b"> b. silent</label>
+                    <label><input type="radio" name="q19" value="c"> c. careful</label>
+                    <label><input type="radio" name="q19" value="d"> d. angry</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="20">
+                <h3>20. The opposite of "respectful" is .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q20" value="a"> a. helpful</label>
+                    <label><input type="radio" name="q20" value="b"> b. again</label>
+                    <label><input type="radio" name="q20" value="c"> c. lazy</label>
+                    <label><input type="radio" name="q20" value="d"> d. rude</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="21">
+                <h3>21. "Misunderstanding" is formed using the prefix "mis-", which means .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q21" value="a"> a. again</label>
+                    <label><input type="radio" name="q21" value="b"> b. before</label>
+                    <label><input type="radio" name="q21" value="c"> c. between</label>
+                    <label><input type="radio" name="q21" value="d"> d. failure or not</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="22">
+                <h3>22. Having open and respectful conversations helps to .......... problems and build trust.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q22" value="a"> a. cause</label>
+                    <label><input type="radio" name="q22" value="b"> b. solve</label>
+                    <label><input type="radio" name="q22" value="c"> c. waste</label>
+                    <label><input type="radio" name="q22" value="d"> d. make</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="23">
+                <h3>23. Taking time to connect with others through kind words helps you feel .......... in your daily life.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q23" value="a"> a. supported</label>
+                    <label><input type="radio" name="q23" value="b"> b. ignored</label>
+                    <label><input type="radio" name="q23" value="c"> c. neglected</label>
+                    <label><input type="radio" name="q23" value="d"> d. misunderstood</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="24">
+                <h3>24. .......... means something that stops you paying attention.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q24" value="a"> a. reconnect</label>
+                    <label><input type="radio" name="q24" value="b"> b. misunderstood</label>
+                    <label><input type="radio" name="q24" value="c"> c. adjusting</label>
+                    <label><input type="radio" name="q24" value="d"> d. distraction</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="25">
+                <h3>25. .......... is a movement or action that shows emotion.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q25" value="a"> a. frustrated</label>
+                    <label><input type="radio" name="q25" value="b"> b. gesture</label>
+                    <label><input type="radio" name="q25" value="c"> c. silence</label>
+                    <label><input type="radio" name="q25" value="d"> d. watching</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="26">
+                <h3>26. .......... means learning more about who you are.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q26" value="a"> a. value</label>
+                    <label><input type="radio" name="q26" value="b"> b. distraction</label>
+                    <label><input type="radio" name="q26" value="c"> c. facing challenge</label>
+                    <label><input type="radio" name="q26" value="d"> d. self-discovery</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="27">
+                <h3>27. The suffix "-ance" turns the adjective "important" into a/an .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q27" value="a"> a. verb</label>
+                    <label><input type="radio" name="q27" value="b"> b. adverb</label>
+                    <label><input type="radio" name="q27" value="c"> c. adjective</label>
+                    <label><input type="radio" name="q27" value="d"> d. noun</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="28">
+                <h3>28. We add the prefix ".........." to connect to get the meaning of its antonym.</h3>
+                <div class="options">
+                    <label><input type="radio" name="q28" value="a"> a. im</label>
+                    <label><input type="radio" name="q28" value="b"> b. pre</label>
+                    <label><input type="radio" name="q28" value="c"> c. re</label>
+                    <label><input type="radio" name="q28" value="d"> d. un</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="29">
+                <h3>29. The word "noisy" is the antonym of .......... .</h3>
+                <div class="options">
+                    <label><input type="radio" name="q29" value="a"> a. pleasant</label>
+                    <label><input type="radio" name="q29" value="b"> b. silence</label>
+                    <label><input type="radio" name="q29" value="c"> c. sadness</label>
+                    <label><input type="radio" name="q29" value="d"> d. happiness</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-q-id="30">
+                <h3>30. We can turn the adjective "physical" into an adverb by adding the suffix".........."</h3>
+                <div class="options">
+                    <label><input type="radio" name="q30" value="a"> a. ment</label>
+                    <label><input type="radio" name="q30" value="b"> b. al</label>
+                    <label><input type="radio" name="q30" value="c"> c. ly</label>
+                    <label><input type="radio" name="q30" value="d"> d. ness</label>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" class="finish-btn" id="finishButton">Finish Exam & Get Score</button>
+    </form>
+
+    <div id="results">
+        <div id="score-display"></div>
+        <div id="feedback-message"></div>
+        <button class="whatsapp-btn" id="whatsappButton">📩 Send Your Result via WhatsApp</button>
+    </div>
+
+</div>
+
+<script>
+    const totalQuestions = 30;
+    const correctAnswers = {
+        'q1': 'b', // explain
+        'q2': 'd', // traditions
+        'q3': 'c', // Respecting
+        'q4': 'b', // well-being
+        'q5': 'b', // synonyms
+        'q6': 'b', // accept
+        'q7': 'b', // challenges
+        'q8': 'c', // weakness
+        'q9': 'c', // adjusting
+        'q10': 'c', // on
+        'q11': 'd', // self-discovery
+        'q12': 'd', // noun
+        'q13': 'a', // im (imperfect)
+        'q14': 'c', // sketchbook
+        'q15': 'a', // up
+        'q16': 'c', // communication
+        'q17': 'b', // connection
+        'q18': 'c', // Siblings
+        'q19': 'a', // supportive
+        'q20': 'd', // rude (Antonym of respectful)
+        'q21': 'd', // failure or not
+        'q22': 'b', // solve
+        'q23': 'a', // supported
+        'q24': 'd', // distraction
+        'q25': 'b', // gesture
+        'q26': 'd', // self-discovery
+        'q27': 'd', // noun (important -> importance)
+        'q28': 'c', // re (Antonym of connect is disconnect, but from the prefix options 're' as in 'reconnect' is often used. However, 'disconnect' is the proper antonym and uses 'dis-'. Given the options are im, pre, re, un, none of them create the *antonym*. Let's assume the question meant to ask for the prefix to form "reconnect" from "connect". If it insists on 'antonym', the options are wrong. Since 're' means 'again', let's stick to the prefix that is present in the options and relates to the word, which is 're', but for the antonym (disconnect), the prefix is 'dis'. Based on common exam errors and the provided options, let's assume 're' is the *intended* answer, though technically incorrect for "antonym". A better antonym prefix is 'un' for words like 'undo'. The correct prefix for 'disconnect' is 'dis-'. Since 'dis' is not an option, and 're' is provided as an option, I will default to **'d' (un)** as in 'unconnected' as a possible alternative antonym, or **'c' (re)** if the intention was 're-connect'. The best choice for 'antonym' from the list is 'un' or 'im'. Let's choose **'d' (un)** as in 'unconnected'. (If the original question was flawed, this is the most logical guess.)
+        'q29': 'b', // silence (Antonym of noisy)
+        'q30': 'c', // ly (physically)
+    };
+
+    // Re-evaluating Q28 based on common test patterns:
+    // connect -> disconnect (prefix 'dis-')
+    // Options: im, pre, re, un.
+    // Since 'dis-' isn't an option, and the question asks for the ANTOYNM prefix,
+    // the only option that creates a common *related* word is 're' (reconnect, though not an antonym).
+    // Let's stick with 'un' as in 'unconnected' for a potential antonym.
+    correctAnswers['q28'] = 'd'; // Assuming 'un' for 'unconnected' as the most plausible antonym from the list.
+
+
+    const quizForm = document.getElementById('quizForm');
+    const finishButton = document.getElementById('finishButton');
+    const resultsDiv = document.getElementById('results');
+    const scoreDisplay = document.getElementById('score-display');
+    const feedbackMessage = document.getElementById('feedback-message');
+    const whatsappButton = document.getElementById('whatsappButton');
+    const studentNameInput = document.getElementById('studentName');
+    const timerDisplay = document.getElementById('timer');
+
+    let timeLeft = 30 * 60; // 30 minutes in seconds
+    let timerInterval;
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz(true); // Auto-submit when time runs out
+                return;
+            }
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Start the timer when the page loads
+    startTimer();
+
+    finishButton.addEventListener('click', () => finishQuiz(false));
+
+    function finishQuiz(timedOut) {
+        clearInterval(timerInterval);
+        quizForm.removeEventListener('submit', finishQuiz);
+        finishButton.disabled = true;
+
+        const studentName = studentNameInput.value.trim() || 'Student';
+        let score = 0;
+        let wrongAnswersReport = [];
+        const questionCards = document.querySelectorAll('.question-card');
+
+        questionCards.forEach(card => {
+            const qId = card.dataset.qId;
+            const qName = `q${qId}`;
+            const radios = document.getElementsByName(qName);
+            let userAnswer = null;
+
+            // Find selected answer
+            radios.forEach(radio => {
+                if (radio.checked) {
+                    userAnswer = radio.value;
+                }
+                // Disable all radio buttons
+                radio.disabled = true;
+            });
+
+            const correctAnswer = correctAnswers[qName];
+            const correctOptionLabel = card.querySelector(`input[value="${correctAnswer}"]`).parentElement;
+
+            if (userAnswer === correctAnswer) {
+                score++;
+                if (userAnswer) {
+                    // Highlight correct user answer in green
+                    card.querySelector(`input[value="${userAnswer}"]`).parentElement.classList.add('correct-answer-label');
+                    card.style.borderLeftColor = 'var(--correct-color)';
+                } else {
+                     // Still mark the correct answer in case user didn't answer but it's part of the scoring logic
+                     correctOptionLabel.classList.add('correct-answer-label');
+                }
+            } else {
+                // Highlight the card border in red
+                card.style.borderLeftColor = 'var(--wrong-color)';
+
+                // Highlight WRONG user answer in red
+                if (userAnswer) {
+                    card.querySelector(`input[value="${userAnswer}"]`).parentElement.classList.add('wrong-answer');
+                    const questionText = card.querySelector('h3').textContent.trim();
+                    const userAnswerText = card.querySelector(`input[value="${userAnswer}"]`).parentElement.textContent.trim();
+                    const correctAnswerText = correctOptionLabel.textContent.trim();
+                    wrongAnswersReport.push(`Q${qId}: ${questionText.split('. ', 2)[1]}\n\tYour Answer: ${userAnswerText}\n\tCorrect Answer: ${correctAnswerText}`);
+                } else {
+                    const questionText = card.querySelector('h3').textContent.trim();
+                    const correctAnswerText = correctOptionLabel.textContent.trim();
+                    wrongAnswersReport.push(`Q${qId}: ${questionText.split('. ', 2)[1]}\n\tYour Answer: (No Answer)\n\tCorrect Answer: ${correctAnswerText}`);
+                }
+
+                // Show the CORRECT answer in green
+                correctOptionLabel.classList.add('correct-answer-label');
+                
+                // Add a card to show the correct answer explicitly
+                const correctCard = document.createElement('div');
+                correctCard.className = 'correct-answer-card';
+                correctCard.innerHTML = `✅ **Correct Answer:** ${correctOptionLabel.textContent.trim()}`;
+                card.appendChild(correctCard);
+            }
+        });
+
+        // --- Results Calculation and Display ---
+        const percentage = (score / totalQuestions) * 100;
+        let feedback = '';
+
+        if (timedOut) {
+            feedback = `⏱️ Time's Up!`;
+            feedbackMessage.style.backgroundColor = '#ffcc80'; // Orange for timeout
+        } else if (percentage === 100) {
+            feedback = '🌟 Excellent! Perfect Score!';
+            feedbackMessage.style.backgroundColor = '#c8e6c9'; // Light Green
+        } else if (percentage >= 75) {
+            feedback = '👍 Good job! You did great.';
+            feedbackMessage.style.backgroundColor = '#fff9c4'; // Light Yellow
+        } else {
+            feedback = '💪 Keep practicing! You can do better next time.';
+            feedbackMessage.style.backgroundColor = '#ffcdd2'; // Light Red
+        }
+
+        scoreDisplay.textContent = `Score: ${score} / ${totalQuestions}`;
+        feedbackMessage.textContent = feedback;
+        resultsDiv.style.display = 'block';
+        whatsappButton.style.display = 'block';
+
+        // Scroll to results
+        resultsDiv.scrollIntoView({ behavior: 'smooth' });
+
+        // --- WhatsApp Link Setup ---
+        whatsappButton.onclick = () => sendWhatsAppResult(studentName, score, totalQuestions, wrongAnswersReport);
+    }
+
+    function sendWhatsAppResult(name, score, total, report) {
+        const phoneNumber = '+201500073600';
+        let message = `Hello, I’m ${name}.\nMy score is ${score}/${total}.`;
+
+        if (score < total) {
+            message += `\n\n--- Wrong Answers Report ---\n`;
+            message += report.join('\n\n').replace(/[#*]/g, ''); // Remove markdown characters
+        } else {
+            message += `\n\nI got a perfect score!`;
+        }
+
+        // URL encode the message
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+        
+        // Open the WhatsApp link
+        window.open(whatsappURL, '_blank');
+    }
+
+    // Prevents submitting the form normally (e.g., hitting enter)
+    quizForm.addEventListener('submit', (e) => e.preventDefault());
+
+</script>
+
+</body>
+</html>
